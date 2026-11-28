@@ -6,8 +6,10 @@ module top (
 
 // ---- HAZARD UNIT ----
 
-logic [1:0] forward1_E, forward2_E;
-logic stall, flush;
+logic [1:0] forward1_E;
+logic [1:0] forward2_E;
+logic stall;
+logic flush;
 
 hazard_unit hazard_unit_inst (
     .rs1_E (rs1_E),
@@ -261,6 +263,14 @@ logic [1:0] result_src_M;
 logic [2:0] funct3_M;
 
 // main instantiations
+
+ram #(.ADDRESS_WIDTH(17)) ram_inst (
+    .clk (clk),
+    .wen (mem_wen_M),
+    .address (alu_out_M),
+    .write_data (mem_wd_M),
+    .read_data (mem_rd_M)
+);
 
 // define additional wires to next pipeline stage
 
