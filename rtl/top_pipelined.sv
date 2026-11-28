@@ -6,8 +6,10 @@ module top (
 
 // ---- HAZARD UNIT ----
 
-logic [1:0] forward1_E, forward2_E;
-logic stall, flush;
+logic [1:0] forward1_E;
+logic [1:0] forward2_E;
+logic stall;
+logic flush;
 
 hazard_unit hazard_unit_inst (
     .rs1_E (rs1_E),
@@ -204,12 +206,15 @@ logic jump_E;
 
 // main instantiations
 
+logic [31:0] alu_op1_E;
+logic [31:0] alu_op2_E;
+
 alu alu_inst (
     .alu_src_2 (alu_src_2_E),
     .branch_E (branch_E),
     .jump_E (jump_E),
-    .alu_op1 (),
-    .alu_op2 (),
+    .alu_op1 (alu_op1_E),
+    .alu_op2 (alu_op2_E),
     .alu_control (alu_control_E),
     .funct7_E (funct7_E),
     .alu_out (alu_out_E),
@@ -220,6 +225,31 @@ alu alu_inst (
     .forward_m_op(alu_out_M),
     .ext_imm_E(ext_imm_E),
     .mem_wd_E(mem_wd_E)
+);
+
+mux2 #(.DATA_WIDTH(32)) alu_src_1_hazard_mux_inst (
+    .in0 (rd1_E),
+    .in1 (result_W),
+    .in2 (alu_out_M),
+    .in3 (32'b0),
+    .sel (forward1_E),
+    .out (alu_op1_E)
+);
+
+mux2 #(.DATA_WIDTH(32)) alu_src_2_hazard_mux_inst (
+    .in0 (rd2_E),
+    .in1 (result_W),
+    .in2 (alu_out_M),
+    .in3 (32'b0),
+    .sel (forward2_E),
+    .out (mem_wd_E)
+);
+
+mux #(.DATA_WIDTH(32)) alu_src_2_mux_inst (
+    .in0 (mem_wd_E),
+    .in1 (ext_imm_E),
+    .sel (alu_src_2_E),
+    .out (alu_op2_E)
 );
 
 // define additional wires to next pipeline stage
@@ -261,6 +291,14 @@ logic [1:0] result_src_M;
 logic [2:0] funct3_M;
 
 // main instantiations
+
+ram #(.ADDRESS_WIDTH(17)) ram_inst (
+    .clk (clk),
+    .wen (mem_wen_M),
+    .address (alu_out_M),
+    .write_data (mem_wd_M),
+    .read_data (mem_rd_M)
+);
 
 // define additional wires to next pipeline stage
 
