@@ -227,31 +227,6 @@ alu alu_inst (
     .mem_wd_E(mem_wd_E)
 );
 
-mux2 #(.DATA_WIDTH(32)) alu_src_1_hazard_mux_inst (
-    .in0 (rd1_E),
-    .in1 (result_W),
-    .in2 (alu_out_M),
-    .in3 (32'b0),
-    .sel (forward1_E),
-    .out (alu_op1_E)
-);
-
-mux2 #(.DATA_WIDTH(32)) alu_src_2_hazard_mux_inst (
-    .in0 (rd2_E),
-    .in1 (result_W),
-    .in2 (alu_out_M),
-    .in3 (32'b0),
-    .sel (forward2_E),
-    .out (mem_wd_E)
-);
-
-mux #(.DATA_WIDTH(32)) alu_src_2_mux_inst (
-    .in0 (mem_wd_E),
-    .in1 (ext_imm_E),
-    .sel (alu_src_2_E),
-    .out (alu_op2_E)
-);
-
 // define additional wires to next pipeline stage
 
 logic [31:0] alu_out_E;
