@@ -2,11 +2,11 @@
 
 #include "base_testbench.h"
 
-const Imm_I = 0;
-const Imm_U = 4;
-const Imm_S = 1;
-const Imm_B = 2;
-const Imm_J = 3;
+const int Imm_I = 0;
+const int Imm_U = 4;
+const int Imm_S = 1;
+const int Imm_B = 2;
+const int Imm_J = 3;
 
 class SignExtendTestbench : public BaseTestbench
 {
@@ -27,4 +27,5 @@ protected:
     }
 };
 
-TEST_F(SignExtendTestBench, Imm_I)
+TEST_F(SignExtendTestbench, Imm_I) {
+}

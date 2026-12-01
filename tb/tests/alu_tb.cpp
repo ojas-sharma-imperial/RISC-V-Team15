@@ -19,11 +19,17 @@ protected:
     void initializeInputs() override
     {
         top->alu_src_2 = 0;
-        top->branch = 0;
-        top->alu_op1 = 0;
-        top->alu_op2 = 0;
+        top->branch_E = 0;
+        top->jump_E = 0;
+        top->rd1_E = 0;
+        top->rd2_E = 0;
         top->alu_control = 0;
+        top->forward1_E = 0;
+        top->forward2_E = 0;
+        top->forward_m_op = 0;
+        top->forward_w_op = 0;
         top->funct7 = 0;
+        top->ext_imm_E = 0;
     }
     void runReset()
     {
@@ -32,15 +38,15 @@ protected:
 public:
     void alu_reg_reg(int opcode, int funct7, int op1, int op2, int exp_res, int exp_zero) {
         top->alu_src_2 = 0; // reg-reg
-        top->branch = 0;
-        top->alu_op1 = op1;
-        top->alu_op2 = op2;
+        top->branch_E = 0;
+        top->rd1_E = op1;
+        top->rd2_E = op2;
         top->alu_control = opcode;
         top->funct7 = funct7;
 
         top->eval();
         EXPECT_EQ(top->alu_out, exp_res);
-        EXPECT_EQ(top->zero, exp_zero);
+        EXPECT_EQ(top->alu_out == 0, exp_zero != 0);
     }
 };
 

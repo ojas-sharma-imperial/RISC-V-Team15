@@ -5,8 +5,10 @@ module alu (
     input  logic [31:0] rd1_E,
     input  logic [31:0] rd2_E,
     input  logic [2:0]  alu_control,
-    input  logic [1:0]  forward1_E, forward2_E,
-    input  logic [31:0] forward_m_op, forward_w_op,
+    input  logic [1:0]  forward1_E,
+    input  logic [1:0]  forward2_E,
+    input  logic [31:0] forward_m_op,
+    input  logic [31:0] forward_w_op,
     input  logic [6:0]  funct7,
     input  logic [31:0] ext_imm_E,
     output logic [31:0] alu_out,
@@ -22,11 +24,13 @@ always_comb begin
         2'b00: alu_op1 = rd1_E;
         2'b01: alu_op1 = forward_w_op;
         2'b10: alu_op1 = forward_m_op;
+        default: alu_op1 = rd1_E;
     endcase
     case(forward2_E)
         2'b00: alu_op2 = rd2_E;
         2'b01: alu_op2 = forward_w_op;
         2'b10: alu_op2 = forward_m_op;
+        default: alu_op2 = rd2_E;
     endcase
 
     mem_wd_E = alu_op2;

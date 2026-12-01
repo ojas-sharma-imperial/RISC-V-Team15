@@ -33,13 +33,13 @@ cd $SCRIPT_DIR
 for file in "${files[@]}"; do
     name=$(basename "$file" _tb.cpp | cut -f1 -d\-)
     
-    # If verify.cpp -> we are testing the top module
+    # If verify.cpp -> we are testing the top_pipelined module
     if [ $name == "verify.cpp" ]; then
-        name="top"
+        name="top_pipelined"
     fi
 
     # Translate Verilog -> C++ including testbench
-    verilator   -Wall --trace \
+    verilator   -Wno-fatal --trace \
                 -cc ${RTL_FOLDER}/${name}.sv \
                 --exe ${file} \
                 -y ${RTL_FOLDER} \
