@@ -41,44 +41,44 @@ module pipereg_decode_execute (
 
 always_ff @(posedge clk) begin
     if (stall | flush) begin
-        rd1_W <= '0;
-        rd2_W <= '0;
-        pc_W <= '0;
-        rs1_W <= '0;
-        rs2_W <= '0;
-        rd_W <= '0;
-        ext_imm_W <= '0;
-        pc_plus_4_W <= '0;
-        funct3_W <= '0;
-        funct7_W <= '0;
-        pc_src_W <= '0;
-        result_src_W <= '0;
-        alu_src_1_W <= '0;
-        alu_src_2_W <= '0;
-        alu_control_W <= '0;
-        mem_wen_W <= '0;
-        reg_wen_W <= '0;
-        branch_W <= '0;        
+        rd1_E <= '0;
+        rd2_E <= '0;
+        pc_E <= '0;
+        rs1_E <= '0;
+        rs2_E <= '0;
+        rd_E <= '0;
+        ext_imm_E <= '0;
+        pc_plus_4_E <= '0;
+        funct3_E <= '0;
+        funct7_E <= '0;
+        result_src_E <= '0;
+        alu_src_1_E <= '0;
+        alu_src_2_E <= '0;
+        alu_control_E <= '0;
+        mem_wen_E <= '0;
+        reg_wen_E <= '0;
+        branch_E <= '0;    
+        jump_E <= '0;        
     end
     else begin
-        rd1_W <= rd1_D;
-        rd2_W <= rd2_D;
-        pc_W <= pc_D;
-        rs1_W <= rs1_D;
-        rs2_W <= rs2_D;
-        rd_W <= rd_D;
-        ext_imm_W <= ext_imm_D;
-        pc_plus_4_W <= pc_plus_4_D;
-        funct3_W <= funct3_D;
-        funct7_W <= funct7_D;
-        pc_src_W <= pc_src_D;
-        result_src_W <= result_src_D;
-        alu_src_1_W <= alu_src_1_D;
-        alu_src_2_W <= alu_src_2_D;
-        alu_control_W <= alu_control_D;
-        mem_wen_W <= mem_wen_D;
-        reg_wen_W <= reg_wen_D;
-        branch_W <= branch_D;        
+        rd1_E <= rd1_D;
+        rd2_E <= rd2_D;
+        pc_E <= pc_D;
+        rs1_E <= rs1_D;
+        rs2_E <= rs2_D;
+        rd_E <= rd_D;
+        ext_imm_E <= ext_imm_D;
+        pc_plus_4_E <= pc_plus_4_D;
+        funct3_E <= funct3_D;
+        funct7_E <= funct7_D;
+        result_src_E <= result_src_D;
+        alu_src_1_E <= alu_src_1_D;
+        alu_src_2_E <= alu_src_2_D;
+        alu_control_E <= alu_control_D;
+        mem_wen_E <= mem_wen_D;
+        reg_wen_E <= reg_wen_D;
+        branch_E <= branch_D;    
+        jump_E <= jump_D;      
     end
 end
 

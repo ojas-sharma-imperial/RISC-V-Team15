@@ -2,8 +2,8 @@ module alu (
     input  logic        alu_src_2,
     input  logic        branch_E,
     input  logic        jump_E,
-    input  logic [31:0] alu_op1,
-    input  logic [31:0] alu_op2,
+    input  logic [31:0] rd1_E,
+    input  logic [31:0] rd2_E,
     input  logic [2:0]  alu_control,
     input  logic [1:0]  forward1_E, forward2_E,
     input  logic [31:0] forward_m_op, forward_w_op,
@@ -15,15 +15,16 @@ module alu (
 );
 
 logic zero;
+logic [31:0] alu_op1, alu_op2;
 
 always_comb begin
     case(forward1_E)
-        2'b00: alu_op1 = alu_op1;
+        2'b00: alu_op1 = rd1_E;
         2'b01: alu_op1 = forward_w_op;
         2'b10: alu_op1 = forward_m_op;
     endcase
     case(forward2_E)
-        2'b00: alu_op2 = alu_op2;
+        2'b00: alu_op2 = rd2_E;
         2'b01: alu_op2 = forward_w_op;
         2'b10: alu_op2 = forward_m_op;
     endcase

@@ -10,6 +10,10 @@ logic [1:0] forward1_E;
 logic [1:0] forward2_E;
 logic stall;
 logic flush;
+logic [1:0] forward1_E;
+logic [1:0] forward2_E;
+logic stall;
+logic flush;
 
 hazard_unit hazard_unit_inst (
     .rs1_E (rs1_E),
@@ -175,6 +179,7 @@ pipereg_decode_execute pipereg_decode_execute_inst (
     .mem_wen_E (mem_wen_E),
     .reg_wen_E (reg_wen_E),
     .branch_E (branch_E),
+    .jump_E (jump_E),
     .stall(stall),
     .flush(flush)
 );
@@ -215,8 +220,10 @@ alu alu_inst (
     .jump_E (jump_E),
     .alu_op1 (alu_op1_E),
     .alu_op2 (alu_op2_E),
+    .rd1_E (rd1_E),
+    .rd2_E (rd2_E),
     .alu_control (alu_control_E),
-    .funct7_E (funct7_E),
+    .funct7 (funct7_E),
     .alu_out (alu_out_E),
     .pc_src_E (pc_src_E),
     .forward1_E(forward1_E),
@@ -271,6 +278,14 @@ ram #(.ADDRESS_WIDTH(17)) ram_inst (
     .clk (clk),
     .wen (mem_wen_M),
     .address (alu_out_M),
+    .write_data (mem_wd_M),
+    .read_data (mem_rd_M)
+);
+
+ram #(.ADDRESS_WIDTH(17)) ram_inst (
+    .clk (clk),
+    .wen (mem_wen_M),
+    .address (alu_out_M[16:0]),
     .write_data (mem_wd_M),
     .read_data (mem_rd_M)
 );
