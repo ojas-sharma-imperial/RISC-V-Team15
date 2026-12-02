@@ -10,10 +10,6 @@ logic [1:0] forward1_E;
 logic [1:0] forward2_E;
 logic stall;
 logic flush;
-logic [1:0] forward1_E;
-logic [1:0] forward2_E;
-logic stall;
-logic flush;
 
 hazard_unit hazard_unit_inst (
     .rs1_E (rs1_E),
@@ -46,8 +42,8 @@ logic [31:0] pc_plus_4_F;
 pc pc_inst (
     .clk(clk),
     .rst(rst),
-    .pc_src(1'b0),
-    .pc_target(32'b0),
+    .pc_src(pc_src_E),
+    .pc_target(pc_target_E),
     .pc_plus_4 (pc_plus_4_F),
     .pc_output(pc_F),
     .stall(stall)
@@ -209,23 +205,33 @@ logic reg_wen_E;
 logic branch_E;
 logic jump_E;
 
-// main instantiations
+assign pc_target_E = (jump_E && alu_src_2_E)
+    ? {alu_out_E[31:1], 1'b0}
+    : pc_E + ext_imm_E;
 
-logic [31:0] alu_op1_E;
-logic [31:0] alu_op2_E;
+always_comb begin // allow for jumps based on different conditions of zero (flag no longer in use as control in D not E)
+    pc_src_E = jump_E;
+    if (branch_E) begin
+        case (funct3_E)
+            3'b000, 3'b101, 3'b111: pc_src_E = (alu_out_E == 0);
+            3'b001, 3'b100, 3'b110: pc_src_E = (alu_out_E != 0);
+            default: pc_src_E = 0;
+        endcase
+    end
+end
+
+// main instantiations
 
 alu alu_inst (
     .alu_src_2 (alu_src_2_E),
     .branch_E (branch_E),
     .jump_E (jump_E),
-    .alu_op1 (alu_op1_E),
-    .alu_op2 (alu_op2_E),
     .rd1_E (rd1_E),
     .rd2_E (rd2_E),
     .alu_control (alu_control_E),
     .funct7 (funct7_E),
     .alu_out (alu_out_E),
-    .pc_src_E (pc_src_E),
+    .pc_src_E (),
     .forward1_E(forward1_E),
     .forward2_E(forward2_E),
     .forward_w_op(result_W),
@@ -273,14 +279,6 @@ logic [1:0] result_src_M;
 logic [2:0] funct3_M;
 
 // main instantiations
-
-ram #(.ADDRESS_WIDTH(17)) ram_inst (
-    .clk (clk),
-    .wen (mem_wen_M),
-    .address (alu_out_M),
-    .write_data (mem_wd_M),
-    .read_data (mem_rd_M)
-);
 
 ram #(.ADDRESS_WIDTH(17)) ram_inst (
     .clk (clk),
