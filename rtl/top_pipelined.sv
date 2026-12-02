@@ -224,10 +224,12 @@ end
 
 alu alu_inst (
     .alu_src_2 (alu_src_2_E),
+    .alu_src_1 (alu_src_1_E),
     .branch_E (branch_E),
     .jump_E (jump_E),
     .rd1_E (rd1_E),
     .rd2_E (rd2_E),
+    .pc_E (pc_E),
     .alu_control (alu_control_E),
     .funct7 (funct7_E),
     .alu_out (alu_out_E),
@@ -283,6 +285,7 @@ logic [2:0] funct3_M;
 ram #(.ADDRESS_WIDTH(17)) ram_inst (
     .clk (clk),
     .wen (mem_wen_M),
+    .store_funct3 (funct3_M),
     .address (alu_out_M[16:0]),
     .write_data (mem_wd_M),
     .read_data (mem_rd_M)
@@ -298,12 +301,14 @@ pipereg_mem_wb pipereg_mem_wb_inst (
     .mem_rd_M (mem_rd_M),
     .rd_M (rd_M),
     .pc_plus_4_M (pc_plus_4_M),
+    .funct3_M (funct3_M),
     .reg_wen_M (reg_wen_M),
     .result_src_M (result_src_M),
     .alu_out_W (alu_out_W), // WRITEBACK SIDE
     .mem_rd_W (mem_rd_W),
     .rd_W (rd_W),
     .pc_plus_4_W (pc_plus_4_W),
+    .funct3_W (funct3_W),
     .reg_wen_W (reg_wen_W),
     .result_src_W (result_src_W)
 );
@@ -316,6 +321,7 @@ logic [31:0] alu_out_W;
 logic [31:0] mem_rd_W;
 logic [4:0] rd_W;
 logic [31:0] pc_plus_4_W;
+logic [2:0] funct3_W;
 logic reg_wen_W;
 logic [1:0] result_src_W;
 
@@ -329,6 +335,7 @@ writeback writeback_inst (
     .alu_out_W (alu_out_W),
     .mem_rd_W (mem_rd_W),
     .pc_plus_4_W (pc_plus_4_W),
+    .funct3_W (funct3_W),
     .result_src_W (result_src_W),
     .result_W (result_W)
 );

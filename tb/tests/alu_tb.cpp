@@ -19,10 +19,12 @@ protected:
     void initializeInputs() override
     {
         top->alu_src_2 = 0;
+        top->alu_src_1 = 0;
         top->branch_E = 0;
         top->jump_E = 0;
         top->rd1_E = 0;
         top->rd2_E = 0;
+        top->pc_E = 0;
         top->alu_control = 0;
         top->forward1_E = 0;
         top->forward2_E = 0;
