@@ -49,8 +49,8 @@ pc pc_inst (
     .stall(stall)
 );
 
-rom #(.ADDRESS_WIDTH(12)) rom_inst (
-    .address(pc_F[11:0]),
+rom #(.ADDRESS_WIDTH(12), .CPU_ADDRESS_WIDTH(32), .HIGH_MEM(20'hBFC00)) rom_inst (
+    .address(pc_F),
     .data(instruction_F)
 );
 
@@ -282,11 +282,11 @@ logic [2:0] funct3_M;
 
 // main instantiations
 
-ram #(.ADDRESS_WIDTH(17)) ram_inst (
+ram #(.ADDRESS_WIDTH(17), .CPU_ADDRESS_WIDTH(32), .HIGH_MEM(16'h0001)) ram_inst (
     .clk (clk),
     .wen (mem_wen_M),
     .store_funct3 (funct3_M),
-    .address (alu_out_M[16:0]),
+    .address (alu_out_M),
     .write_data (mem_wd_M),
     .read_data (mem_rd_M)
 );
