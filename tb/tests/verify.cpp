@@ -1,5 +1,6 @@
 #include "testbench.h"
 #include <cstdlib>
+#include <string>
 
 #define CYCLES 10000
 
@@ -8,12 +9,14 @@ unsigned int ticks = 0;
 class CpuTestbench : public Testbench
 {
 protected:
+    /*
     void SetUp() override
     {
         Testbench::SetUp();
         initializeInputs();
         runReset();
     }
+    */
     
     void initializeInputs() override
     {
@@ -28,6 +31,17 @@ protected:
             runSimulation();
         }
         top->rst = 0;
+        
+    }
+
+    void runProgram(const std::string &program, int expected)
+{
+    ASSERT_EQ(system(("./compile.sh asm/" + program).c_str()), 0);
+
+    runReset();
+    runSimulation(CYCLES);
+
+    EXPECT_EQ(top->a0, expected);
     }
 };
 
@@ -40,6 +54,7 @@ TEST_F(CpuTestbench, RUN_100_CYCLES)
 }
 */
 
+/*
 TEST_F(CpuTestbench, BaseProgramTest)
 {
     bool success = false;
@@ -59,6 +74,27 @@ TEST_F(CpuTestbench, BaseProgramTest)
     {
         FAIL() << "Counter did not reach 254";
     }
+}
+*/
+
+TEST_F(CpuTestbench, TestAddiBne)
+{
+    runProgram("1_addi_bne.s", 254);
+}
+
+TEST_F(CpuTestbench, TestLiAdd)
+{
+    runProgram("2_li_add.s", 1000);
+}
+
+TEST_F(CpuTestbench, TestLbuSb)
+{
+    runProgram("3_lbu_sb.s", 300);
+}
+
+TEST_F(CpuTestbench, TestJalRet)
+{
+    runProgram("4_jal_ret.s", 53);
 }
 
 // Note this is how we are going to test your CPU. Do not worry about this for
