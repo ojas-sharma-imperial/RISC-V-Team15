@@ -15,6 +15,8 @@ logic [7:0] rom_array [2**ADDRESS_WIDTH-1:0];
 logic [ADDRESS_WIDTH-1:0] rom_address;
 logic ram_active;
 
+ initial $readmemh("data.hex", rom_array, 17'h10000, 17'h1ffff);
+
 always_comb begin
     ram_active = 1'b0;
     rom_address = address[ADDRESS_WIDTH-1:0];
