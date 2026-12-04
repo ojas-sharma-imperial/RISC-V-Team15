@@ -31,7 +31,6 @@ protected:
             runSimulation();
         }
         top->rst = 0;
-        
     }
 
     void runProgram(const std::string &program, int expected)
@@ -95,6 +94,18 @@ TEST_F(CpuTestbench, TestLbuSb)
 TEST_F(CpuTestbench, TestJalRet)
 {
     runProgram("4_jal_ret.s", 53);
+}
+
+TEST_F(CpuTestbench, TestPdf)
+{
+    ASSERT_EQ(system("cp reference/gaussian.mem data.hex"), 0);
+    ASSERT_EQ(system("./compile.sh asm/5_pdf.s"), 0);
+
+    runReset();
+    runSimulation(CYCLES * 100);
+
+    EXPECT_EQ(top->a0, 15363);
+    system("rm -f data.hex");
 }
 
 // Note this is how we are going to test your CPU. Do not worry about this for

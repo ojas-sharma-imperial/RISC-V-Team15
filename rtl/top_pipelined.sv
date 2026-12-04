@@ -282,7 +282,7 @@ logic [2:0] funct3_M;
 
 // main instantiations
 
-ram #(.ADDRESS_WIDTH(17), .CPU_ADDRESS_WIDTH(32), .HIGH_MEM(16'h0001)) ram_inst (
+ram #(.ADDRESS_WIDTH(17), .CPU_ADDRESS_WIDTH(32), .HIGH_MEM(15'h0000)) ram_inst (
     .clk (clk),
     .wen (mem_wen_M),
     .store_funct3 (funct3_M),
