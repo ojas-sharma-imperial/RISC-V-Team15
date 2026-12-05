@@ -22,6 +22,7 @@ logic [1:0] byte_offset; // intraword offset
 logic [SPACIAL_LOCALITY_BITS-1:0] block_offset; // number of contiguous blocks per set
 logic [SETS_BITS-1:0] set; // number of sets
 logic [29-SETS_BITS-SPACIAL_LOCALITY_BITS:0] tag;
+logic [31:0] read_word; // allows for correct word to be taken from block_offset
 
 logic cache_valid [2**SETS_BITS-1:0][1:0]; // valid bit per set and way
 logic cache_dirty [2**SETS_BITS-1:0][1:0]; // dirty bit per set and way
@@ -50,41 +51,38 @@ end
 always_comb begin : hit_detection_and_reads
     hit = 1'b0;
     data_out = 32'b0;
+    read_word = 32'b0;
 
     if ((tag == cache_tag[set][0]) && cache_valid[set][0]) begin // way 0 READ hit
         hit = 1'b1;
-        data_out = way_0_cache[block_offset][set];
+        read_word = way_0_cache[block_offset][set];
     end else if ((tag == cache_tag[set][1]) && cache_valid[set][1]) begin // way 1 READ hit
         hit = 1'b1;
-        data_out = way_1_cache[block_offset][set];
+        read_word = way_1_cache[block_offset][set];
     end else begin // READ miss
         hit = 1'b0;
-        data_out = 32'b0;
     end
+
+    data_out = read_word >> {byte_offset, 3'b000};
 end
 
 always_comb begin : state_transition
     next_state = IDLE; // avoid latches
     case (state)
         IDLE: begin
-            if (hit) begin // data in cache
-                next_state = IDLE;
-            end else begin // data not in cache
+            if (mem_req && !hit) begin // data not in cache
                 if (target_dirty) begin // must writeback before refill
                     next_state = WRITEBACK;
                 end else begin // can refill without writeback
                     next_state = REFILL;
                 end
+            end else begin // data in cache
+                next_state = IDLE;
             end
         end
-        WRITEBACK: begin
-            next_state = REFILL;
-        end
-        REFILL: begin
-            next_state = IDLE;
-        end
-        default: begin
-        end
+        WRITEBACK: next_state = REFILL;
+        REFILL: next_state = IDLE;
+        default: begin end
     endcase
 end
 
@@ -145,22 +143,35 @@ always_ff @(posedge clk) begin
             end
         end
     end else begin // attempt to write to cache
+        state <= next_state;
         if (state == REFILL) begin // must write data from mem into cache; separate from wen as this can occur for a read miss too!!
             if (target_way == 1'b0) begin // refill way 0
-                way_0_cache[0][set] <= set[31:0];
-                way_0_cache[1][set] <= set[63:32];
-                way_0_cache[2][set] <= set[95:64];
-                way_0_cache[3][set] <= set[127:96];
+                way_0_cache[0][set] <= ram_page_read[31:0];
+                way_0_cache[1][set] <= ram_page_read[63:32];
+                way_0_cache[2][set] <= ram_page_read[95:64];
+                way_0_cache[3][set] <= ram_page_read[127:96];
             end else begin // refill way 1
-                way_1_cache[0][set] <= set[31:0];
-                way_1_cache[1][set] <= set[63:32];
-                way_1_cache[2][set] <= set[95:64];
-                way_1_cache[3][set] <= set[127:96];
+                way_1_cache[0][set] <= ram_page_read[31:0];
+                way_1_cache[1][set] <= ram_page_read[63:32];
+                way_1_cache[2][set] <= ram_page_read[95:64];
+                way_1_cache[3][set] <= ram_page_read[127:96];
+            end
+
+            cache_tag[set][target_way] <= tag; // update metadata for written cache word
+            cache_valid[set][target_way] <= 1'b1;
+            cache_dirty[set][target_way] <= 1'b0;
+            cache_oldest[set] <= ~target_way;
+        end
+
+        if (state == IDLE && mem_req && hit) begin // update hit written oldest
+            if ((tag == cache_tag[set][0]) && cache_valid[set][0]) begin
+                cache_oldest[set] <= 1'b1;
+            end else if ((tag == cache_tag[set][1]) && cache_valid[set][1]) begin
+                cache_oldest[set] <= 1'b0;
             end
         end
 
-        if (wen) begin
-            state <= next_state;
+        if (state == IDLE && mem_req && wen && hit) begin // directly write to cache when hit
             if ((tag == cache_tag[set][0]) && cache_valid[set][0]) begin // way 0 WRITE hit; tag found in way 0
                 cache_dirty[set][0] <= 1'b1;
                 cache_oldest[set] <= 1'b1;
@@ -215,24 +226,6 @@ always_ff @(posedge clk) begin
                         way_1_cache[block_offset][set] <= data_in;
                     end
                 endcase
-            end else begin // WRITE miss, must load; tag not found in either way
-                if (cache_valid[set][0] && cache_valid[set][1]) begin // cache full, evict LRU way
-                    // evict functions
-                end else begin // fill in empty way
-                    if (!cache_valid[set][0]) begin // fill way 0 (default if both empty)
-                        cache_valid[set][0] <= 1'b1;
-                        cache_dirty[set][0] <= 1'b0;
-                        cache_oldest[set] <= 1'b1;
-                        cache_tag[set][0] <= tag;
-                        
-                    end else begin // fill way 1
-                        cache_valid[set][1] <= 1'b1;
-                        cache_dirty[set][1] <= 1'b0;
-                        cache_oldest[set] <= 1'b0;
-                        cache_tag[set][1] <= tag;
-                        
-                    end
-                end
             end
         end
     end

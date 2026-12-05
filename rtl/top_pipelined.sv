@@ -286,7 +286,7 @@ logic [2:0] funct3_M;
 // main instantiations
 
 logic memory_request_M;
-memory_request_M = mem_wen_M || (reg_wen_M && result_src_M == 2'b01);
+assign memory_request_M = mem_wen_M || (reg_wen_M && result_src_M == 2'b01);
 
 logic cache_hit;
 logic ram_page_wen_M;
@@ -297,7 +297,7 @@ logic [31:0] ram_address_M;
 cache cache_inst (
     .clk (clk),
     .rst (rst),
-    .wen (wen),
+    .wen (mem_wen_M),
     .mem_req (memory_request_M),
     .funct3 (funct3_M),
     .address (alu_out_M),
@@ -306,14 +306,14 @@ cache cache_inst (
     .hit (cache_hit),
     .cache_wait (cache_wait),
     .data_out (mem_rd_M),
-    .ram_page_wen (ram_page_wen),
+    .ram_page_wen (ram_page_wen_M),
     .ram_address (ram_address_M),
     .ram_page_write (ram_page_write_M)
 );
 
 ram #(.ADDRESS_WIDTH(17), .CPU_ADDRESS_WIDTH(32), .HIGH_MEM(15'h0001)) ram_inst (
     .clk (clk),
-    .wen (1'b0),
+    .wen (1'b0), // no longer needed since
     .store_funct3 (3'b010),
     .address (ram_address_M),
     .write_data (32'b0),

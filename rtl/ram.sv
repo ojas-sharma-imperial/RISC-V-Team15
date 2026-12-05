@@ -1,7 +1,7 @@
 module ram #(
-    parameter       ADDRESS_WIDTH = 8,
-    parameter       CPU_ADDRESS_WIDTH = 8,
-    parameter       HIGH_MEM = 8'hFF
+    parameter       ADDRESS_WIDTH = 17,
+    parameter       CPU_ADDRESS_WIDTH = 32,
+    parameter       HIGH_MEM = 15'h0001
 )(
     input logic                         clk,
     input logic                         wen,
