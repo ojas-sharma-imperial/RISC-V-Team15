@@ -3,19 +3,22 @@ module ram #(
     parameter       CPU_ADDRESS_WIDTH = 8,
     parameter       HIGH_MEM = 8'hFF
 )(
-    input  logic                         clk,
-    input  logic                         wen,
-    input  logic    [2:0]                store_funct3,
-    input  logic    [CPU_ADDRESS_WIDTH-1:0]  address,
-    input  logic    [31:0]     write_data,
-    output logic    [31:0]     read_data
+    input logic                         clk,
+    input logic                         wen,
+    input logic [2:0]                   store_funct3,
+    input logic [CPU_ADDRESS_WIDTH-1:0] address,
+    input logic [31:0]                  write_data,
+    output logic [31:0]                 read_data,
+    input logic                         page_wen,
+    input logic [127:0]                 page_write_data,
+    output logic [127:0]                page_read_data
 );
 
 logic [7:0] rom_array [2**ADDRESS_WIDTH-1:0];
 logic [ADDRESS_WIDTH-1:0] rom_address;
 logic ram_active;
 
- initial $readmemh("data.hex", rom_array, 17'h10000, 17'h1ffff);
+initial $readmemh("data.hex", rom_array, 17'h10000, 17'h1ffff);
 
 always_comb begin
     ram_active = 1'b0;
@@ -24,6 +27,9 @@ always_comb begin
     if (address[CPU_ADDRESS_WIDTH-1:ADDRESS_WIDTH] <= HIGH_MEM) begin
         ram_active = 1'b1;
         read_data = {rom_array[rom_address+3], rom_array[rom_address+2], rom_array[rom_address+1], rom_array[rom_address]};
+        for (int i=0; i<16; i++) begin
+            page_read_data[8*i+7:8*i] = rom_array[rom_address+i];
+        end
     end
 end
 
@@ -44,6 +50,12 @@ always_ff @(posedge clk) begin
             default: begin
             end
         endcase
+    end
+
+    if (page_wen && ram_active) begin
+        for (int i=0; i<16; i++) begin
+            rom_array[rom_address+i] <= page_write_data[8*i+7:8*i];
+        end
     end
 end
 
