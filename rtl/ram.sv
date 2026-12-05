@@ -29,7 +29,7 @@ always_comb begin
         ram_active = 1'b1;
         read_data = {rom_array[rom_address+3], rom_array[rom_address+2], rom_array[rom_address+1], rom_array[rom_address]};
         for (int i=0; i<16; i++) begin
-            page_read_data[8*i+7:8*i] = rom_array[rom_address+i];
+            page_read_data[8*i +: 8] = rom_array[int'(rom_address)+i]; // for some reason verilator not like this line
         end
     end
 end

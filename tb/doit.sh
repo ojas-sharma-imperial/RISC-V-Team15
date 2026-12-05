@@ -24,10 +24,10 @@ else
     files=("$@")
 fi
 
+cd "$SCRIPT_DIR" || exit 1
+
 # Cleanup
 rm -rf obj_dir
-
-cd $SCRIPT_DIR
 
 # Iterate through files
 for file in "${files[@]}"; do
@@ -39,22 +39,25 @@ for file in "${files[@]}"; do
     fi
 
     # Translate Verilog -> C++ including testbench
-    verilator   -Wno-fatal --trace \
+    if ! verilator   -Wno-fatal --trace \
                 -cc ${RTL_FOLDER}/${name}.sv \
                 --exe ${file} \
                 -y ${RTL_FOLDER} \
                 --prefix "Vdut" \
                 -o Vdut \
-                -LDFLAGS "-lgtest -lgtest_main -lpthread" \
+                -LDFLAGS "-lgtest -lgtest_main -lpthread"; then
+        echo "Verilator failed for ${name}." >&2
+        exit 1
+    fi
 
     # Build C++ project with automatically generated Makefile
-    make -j -C obj_dir/ -f Vdut.mk
+    if ! make -j -C obj_dir/ -f Vdut.mk; then
+        echo "Build failed for ${name}." >&2
+        exit 1
+    fi
     
     # Run executable simulation file
-    ./obj_dir/Vdut
-    
-    # Check if the test succeeded or not
-    if [ $? -eq 0 ]; then
+    if ./obj_dir/Vdut; then
         ((passes++))
     else
         ((fails++))
