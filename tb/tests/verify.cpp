@@ -76,6 +76,28 @@ TEST_F(CpuTestbench, BaseProgramTest)
 }
 */
 
+TEST_F(CpuTestbench, BaseProgramTest)
+{
+    bool success = false;
+    ASSERT_EQ(system("./compile.sh asm/program.S"), 0);
+
+    runReset();
+    for (int i = 0; i < CYCLES; i++)
+    {
+        runSimulation(1);
+        if (top->a0 == 254)
+        {
+            SUCCEED();
+            success = true;
+            break;
+        }
+    }
+    if (!success)
+    {
+        FAIL() << "Counter did not reach 254";
+    }
+}
+
 TEST_F(CpuTestbench, TestAddiBne)
 {
     runProgram("1_addi_bne.s", 254);
