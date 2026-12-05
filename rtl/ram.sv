@@ -1,7 +1,7 @@
 module ram #(
-    parameter       ADDRESS_WIDTH = 8,
-    parameter       CPU_ADDRESS_WIDTH = 8,
-    parameter       HIGH_MEM = 8'hFF
+    parameter       ADDRESS_WIDTH = 17,
+    parameter       CPU_ADDRESS_WIDTH = 32,
+    parameter       HIGH_MEM = 15'h0001
 )(
     input logic                         clk,
     input logic                         wen,
@@ -24,11 +24,12 @@ always_comb begin
     ram_active = 1'b0;
     rom_address = address[ADDRESS_WIDTH-1:0];
     read_data = 32'b0; // avoid latches!
+    page_read_data = 128'b0;
     if (address[CPU_ADDRESS_WIDTH-1:ADDRESS_WIDTH] <= HIGH_MEM) begin
         ram_active = 1'b1;
         read_data = {rom_array[rom_address+3], rom_array[rom_address+2], rom_array[rom_address+1], rom_array[rom_address]};
         for (int i=0; i<16; i++) begin
-            page_read_data[8*i+7:8*i] = rom_array[rom_address+i];
+            page_read_data[8*i +: 8] = rom_array[int'(rom_address)+i]; // for some reason verilator not like this line
         end
     end
 end
@@ -54,7 +55,7 @@ always_ff @(posedge clk) begin
 
     if (page_wen && ram_active) begin
         for (int i=0; i<16; i++) begin
-            rom_array[rom_address+i] <= page_write_data[8*i+7:8*i];
+            rom_array[int'(rom_address)+i] <= page_write_data[8*i +: 8];
         end
     end
 end
