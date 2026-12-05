@@ -18,7 +18,7 @@ module pipereg_decode_execute (
     input logic         reg_wen_D,
     input logic         branch_D,
     input logic         jump_D,
-    input logic         stall, flush,
+    input logic         stall, flush, cache_wait,
     output logic [31:0] rd1_E, // data OUTPUT signals
     output logic [31:0] rd2_E,
     output logic [31:0] pc_E,
@@ -40,45 +40,46 @@ module pipereg_decode_execute (
 );
 
 always_ff @(posedge clk) begin
-    if (stall | flush) begin
-        rd1_E <= '0;
-        rd2_E <= '0;
-        pc_E <= '0;
-        rs1_E <= '0;
-        rs2_E <= '0;
-        rd_E <= '0;
-        ext_imm_E <= '0;
-        pc_plus_4_E <= '0;
-        funct3_E <= '0;
-        funct7_E <= '0;
-        result_src_E <= '0;
-        alu_src_1_E <= '0;
-        alu_src_2_E <= '0;
-        alu_control_E <= '0;
-        mem_wen_E <= '0;
-        reg_wen_E <= '0;
-        branch_E <= '0;    
-        jump_E <= '0;        
-    end
-    else begin
-        rd1_E <= rd1_D;
-        rd2_E <= rd2_D;
-        pc_E <= pc_D;
-        rs1_E <= rs1_D;
-        rs2_E <= rs2_D;
-        rd_E <= rd_D;
-        ext_imm_E <= ext_imm_D;
-        pc_plus_4_E <= pc_plus_4_D;
-        funct3_E <= funct3_D;
-        funct7_E <= funct7_D;
-        result_src_E <= result_src_D;
-        alu_src_1_E <= alu_src_1_D;
-        alu_src_2_E <= alu_src_2_D;
-        alu_control_E <= alu_control_D;
-        mem_wen_E <= mem_wen_D;
-        reg_wen_E <= reg_wen_D;
-        branch_E <= branch_D;    
-        jump_E <= jump_D;      
+    if (!cache_wait) begin
+        if (stall | flush) begin
+            rd1_E <= '0;
+            rd2_E <= '0;
+            pc_E <= '0;
+            rs1_E <= '0;
+            rs2_E <= '0;
+            rd_E <= '0;
+            ext_imm_E <= '0;
+            pc_plus_4_E <= '0;
+            funct3_E <= '0;
+            funct7_E <= '0;
+            result_src_E <= '0;
+            alu_src_1_E <= '0;
+            alu_src_2_E <= '0;
+            alu_control_E <= '0;
+            mem_wen_E <= '0;
+            reg_wen_E <= '0;
+            branch_E <= '0;
+            jump_E <= '0;
+        end else begin
+            rd1_E <= rd1_D;
+            rd2_E <= rd2_D;
+            pc_E <= pc_D;
+            rs1_E <= rs1_D;
+            rs2_E <= rs2_D;
+            rd_E <= rd_D;
+            ext_imm_E <= ext_imm_D;
+            pc_plus_4_E <= pc_plus_4_D;
+            funct3_E <= funct3_D;
+            funct7_E <= funct7_D;
+            result_src_E <= result_src_D;
+            alu_src_1_E <= alu_src_1_D;
+            alu_src_2_E <= alu_src_2_D;
+            alu_control_E <= alu_control_D;
+            mem_wen_E <= mem_wen_D;
+            reg_wen_E <= reg_wen_D;
+            branch_E <= branch_D;
+            jump_E <= jump_D;
+        end
     end
 end
 

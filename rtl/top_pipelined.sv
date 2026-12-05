@@ -9,6 +9,7 @@ module top (
 logic [1:0] forward1_E;
 logic [1:0] forward2_E;
 logic stall;
+logic cache_wait;
 logic flush;
 
 hazard_unit hazard_unit_inst (
@@ -46,7 +47,7 @@ pc pc_inst (
     .pc_target(pc_target_E),
     .pc_plus_4 (pc_plus_4_F),
     .pc_output(pc_F),
-    .stall(stall)
+    .stall(stall | cache_wait)
 );
 
 rom #(.ADDRESS_WIDTH(12), .CPU_ADDRESS_WIDTH(32), .HIGH_MEM(20'hBFC00)) rom_inst (
@@ -62,7 +63,7 @@ pipereg_fetch_decode pipereg_fetch_decode_inst (
     .instruction_D (instruction_D), // DECODE SIDE
     .pc_D (pc_D),
     .pc_plus_4_D (pc_plus_4_D),
-    .stall(stall),
+    .stall(stall | cache_wait),
     .flush(flush)
 );
 // ---- DECODE STAGE ----
@@ -177,6 +178,7 @@ pipereg_decode_execute pipereg_decode_execute_inst (
     .branch_E (branch_E),
     .jump_E (jump_E),
     .stall(stall),
+    .cache_wait(cache_wait),
     .flush(flush)
 );
 
@@ -257,6 +259,7 @@ pipereg_execute_mem pipereg_execute_mem_inst (
     .reg_wen_E (reg_wen_E),
     .mem_wen_E (mem_wen_E),
     .result_src_E (result_src_E),
+    .cache_wait (cache_wait),
     .alu_out_M (alu_out_M), // MEMORY SIDE
     .mem_wd_M (mem_wd_M),
     .rd_M (rd_M),
@@ -282,13 +285,42 @@ logic [2:0] funct3_M;
 
 // main instantiations
 
-ram #(.ADDRESS_WIDTH(17), .CPU_ADDRESS_WIDTH(32), .HIGH_MEM(15'h0000)) ram_inst (
+logic memory_request_M;
+memory_request_M = mem_wen_M || (reg_wen_M && result_src_M == 2'b01);
+
+logic cache_hit;
+logic ram_page_wen_M;
+logic [127:0] ram_page_read_M;
+logic [127:0] ram_page_write_M;
+logic [31:0] ram_address_M;
+
+cache cache_inst (
     .clk (clk),
-    .wen (mem_wen_M),
-    .store_funct3 (funct3_M),
+    .rst (rst),
+    .wen (wen),
+    .mem_req (memory_request_M),
+    .funct3 (funct3_M),
     .address (alu_out_M),
-    .write_data (mem_wd_M),
-    .read_data (mem_rd_M)
+    .data_in (mem_wd_M),
+    .ram_page_read (ram_page_read_M),
+    .hit (cache_hit),
+    .cache_wait (cache_wait),
+    .data_out (mem_rd_M),
+    .ram_page_wen (ram_page_wen),
+    .ram_address (ram_address_M),
+    .ram_page_write (ram_page_write_M)
+);
+
+ram #(.ADDRESS_WIDTH(17), .CPU_ADDRESS_WIDTH(32), .HIGH_MEM(15'h0001)) ram_inst (
+    .clk (clk),
+    .wen (1'b0),
+    .store_funct3 (3'b010),
+    .address (ram_address_M),
+    .write_data (32'b0),
+    .read_data (),
+    .page_wen (ram_page_wen_M),
+    .page_write_data (ram_page_write_M),
+    .page_read_data (ram_page_read_M)
 );
 
 // define additional wires to next pipeline stage
@@ -304,6 +336,7 @@ pipereg_mem_wb pipereg_mem_wb_inst (
     .funct3_M (funct3_M),
     .reg_wen_M (reg_wen_M),
     .result_src_M (result_src_M),
+    .cache_wait (cache_wait),
     .alu_out_W (alu_out_W), // WRITEBACK SIDE
     .mem_rd_W (mem_rd_W),
     .rd_W (rd_W),
